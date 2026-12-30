@@ -1,0 +1,18 @@
+name: Opruimen
+# Haalt de app vanzelf offline na 2 januari 2027, 20:00 Nederlandse tijd.
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  opruimen:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TOT: '2027-01-02T19:00:00Z'
+        run: |
+          if [ "$(date -u +%s)" -lt "$(date -u -d "$TOT" +%s)" ]; then echo "Nog niet: blijft staan tot $TOT"; gh release view v1 -R "$GITHUB_REPOSITORY" --json tagName; exit 0; fi
+          if gh release view v1 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then gh release delete v1 -R "$GITHUB_REPOSITORY" --cleanup-tag --yes; echo "Verwijderd"; else echo "Al weg"; fi
